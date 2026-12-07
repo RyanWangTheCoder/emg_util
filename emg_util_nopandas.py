@@ -5,13 +5,13 @@
 This file (emg_util_nopandas.py) is the ANDROID version (no pandas).
 It must stay algorithmically identical to emg_util.py (pandas version).
 
-See CLAUDE.md line 37: "Dual-file parity: changes to emg_util.py must be
+See .claude/CLAUDE.md: "Dual-file parity: changes to emg_util.py must be
 manually ported to emg_util_nopandas.py (Android)"
 
 When emg_util.py changes:
   1. Port the same logic here (remove pandas, use dicts/lists/numpy)
   2. Run: pytest tests/test_regression_nopandas.py -v
-  3. Update CHANGELOG.md listing both files
+  3. Update worklog.md listing both files
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 emg_util_nopandas.py

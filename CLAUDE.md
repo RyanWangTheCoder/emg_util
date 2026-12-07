@@ -1,4 +1,5 @@
 # CLAUDE.md — emg_util
+This is the shared project guidance for the repository.
 
 ## Project Overview
 - **Project**: `emg_util` — EMG+IMU Fatigue Monitoring (offline analysis + canonical algorithm library)
@@ -38,7 +39,7 @@
 - **Single source of truth:** edit `preprocess_emg()` / `FatigueMonitor` **only** in `fatigue_monitor.py`
 - **Dual-file parity:** changes to `emg_util.py` must be **manually ported** to `emg_util_nopandas.py` (Android)
 - **Backward compatibility:** add optional params; never remove/reorder without approval
-- **Update CHANGELOG.md on EVERY commit** (root cause + fix + affected paths)
+- **Update worklog.md on EVERY commit** (root cause + fix + affected paths)
 - **Add regression test** for every bug fix / feature / algorithm change
 - **Test with real data:** use `data/log0305` (golden) for baseline; `data/log0303` only for edge cases
 
@@ -61,6 +62,7 @@
 | Debug fatigue calc | `emg_util_yaml_runner.py` → `emg_util.analyze_fatigue()` → `fatigue_monitor.py` |
 | Check test failures | `tests/run_regression_tests.py` → `test_regression.py` or `test_regression_nopandas.py` |
 | Understand results | `outputs/out0305_w20/` (canonical) → `analysis/paper_figures.py` → `papers/paper_cnib.md` / `papers/icpics_draft.md` |
+| Build/rebuild a paper docx/PDF | `analysis/build_*_docx.py` (see Paper Build Scripts below) → `papers/paper_plan.md` § Build Commands |
 
 ## Common Commands
 ```bash
@@ -78,9 +80,33 @@ pytest tests/test_regression_nopandas.py -v     # Android
 
 # Paper figures
 python analysis/paper_figures.py
+
+# Paper docx/PDF builds (template-following, per-paper scripts in analysis/)
+python analysis/build_cnib_docx.py && soffice --headless --convert-to pdf papers/paper_cnib.docx --outdir papers/
+python analysis/build_icpics_docx.py && soffice --headless --convert-to pdf papers/icpics_draft.docx --outdir papers/
+python analysis/build_urtc_docx.py && soffice --headless --convert-to pdf papers/paper_urtc_draft.docx --outdir papers/
 ```
 
 **Config variants:** `config.yaml` (full) · `config_fast.yaml` (fast, legacy) · `config_w20.yaml` (canonical, warmup 20 min)
+
+## Paper Build Scripts (`analysis/`)
+Each conference/journal paper has a dedicated `build_*_docx.py` script that renders its
+markdown source into that venue's official Word template, followed by `soffice --headless
+--convert-to pdf` to get the real paginated output — this is the only reliable way to verify
+page-count limits (a plain markdown→PDF render is NOT valid evidence of page-fit).
+
+| Script | Source .md | Template | Notes |
+|--------|------------|----------|-------|
+| `build_cnib_docx.py` | `papers/paper_cnib.md` | `papers/splnproc1703_mac.docm` (Springer LNCS) | Strips macros to a clean docx internally |
+| `build_icpics_docx.py` | `papers/icpics_draft.md` | `papers/icpics_Templates.docx` (IEEE conf) | Authors parsed from `**Name** — affiliation` body lines |
+| `build_urtc_docx.py` | `papers/paper_urtc_draft.md` | `papers/conference-template-letter.docx` (IEEE URTC 2026) | Template is Strict OOXML; auto-converted to Transitional via `soffice` first. Authors come from YAML frontmatter |
+
+**Rules:**
+- **Never hand-edit the generated `.docx`/`.pdf`** — edit the source `.md` and rerun the build script; manual docx edits are lost on the next build.
+- **Never modify the original template files** (`*_Templates.docx`, `conference-template-letter.docx`, `*.docm`) — scripts read them read-only (or convert a scratch copy).
+- Figure-generation scripts (`gen_fig_urtc_n1.py`, `gen_fig_urtc_n2.py`, `gen_icpics_fig1.py`, `gen_icpics_fig4.py`, `n2_preimpact_mdf.py`) must run **before** the corresponding build script — they produce the PNGs the build script embeds.
+- Each script differs in markdown-parsing conventions (author block format, reference/list syntax, caption style) — check the target script's own docstring before adapting it to a new paper.
+- **Full build commands + troubleshooting:** `papers/paper_plan.md` § Build Commands.
 
 ## Domain Knowledge (Quick Reference)
 - **RAW** — MyoWare hardware-bandpassed EMG (20–500 Hz). Only column for frequency analysis.
